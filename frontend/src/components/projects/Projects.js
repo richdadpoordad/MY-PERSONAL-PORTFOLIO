@@ -5,7 +5,7 @@ import { ExternalLink, Github, Star, Eye, Code, Sparkles } from 'lucide-react';
 const Projects = () => {
   const [filter, setFilter] = useState('all');
 
-  const categories = ['all', 'react', 'fullstack', 'mobile', 'design'];
+  const categories = ['all', 'react', 'fullstack', 'design'];
 
   const projects = [
     {
@@ -13,7 +13,7 @@ const Projects = () => {
       title: 'E-Commerce Platform',
       description: 'A modern e-commerce platform with real-time inventory, payment processing, and admin dashboard.',
       category: 'fullstack',
-      tags: ['React', 'Node.js', 'MongoDB', 'Stripe'],
+      tags: ['React','next js', 'typescript', 'tailwind css','Node.js', 'postgresql', 'Stripe'],
       github: 'https://github.com',
       live: 'https://demo.com',
       featured: true,
@@ -21,10 +21,10 @@ const Projects = () => {
     },
     {
       id: 2,
-      title: 'Task Management App',
+      title: 'Tax Management system',
       description: 'Collaborative task management application with real-time updates and team features.',
-      category: 'react',
-      tags: ['React', 'Firebase', 'Tailwind', 'Zustand'],
+      category: 'fullstack',
+      tags: ['hml','js', 'java', 'mysql', 'Tailwind', 'chapa'],
       github: 'https://github.com',
       live: 'https://demo.com',
       featured: true,
@@ -32,10 +32,10 @@ const Projects = () => {
     },
     {
       id: 3,
-      title: 'Fitness Tracker',
-      description: 'Mobile app for tracking workouts, nutrition, and progress with AI recommendations.',
-      category: 'mobile',
-      tags: ['React Native', 'GraphQL', 'AWS', 'TypeScript'],
+      title: 'Agricultural product market',
+      description: 'Agricultural fullstack project.',
+      category: 'fullstack',
+      tags: ['React', 'next js', 'typscript', 'node js', 'postgresql', 'Tailwind', 'chapa'],
       github: 'https://github.com',
       live: 'https://demo.com',
       featured: false,
