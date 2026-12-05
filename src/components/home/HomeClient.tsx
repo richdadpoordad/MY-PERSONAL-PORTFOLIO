@@ -71,9 +71,9 @@ export function HomeClient({
     { key: 'BACKEND', label: 'Backend', items: skills.filter((s) => s.group === 'BACKEND') },
     { key: 'DATABASE', label: 'Database', items: skills.filter((s) => s.group === 'DATABASE') },
     {
-      key: 'DEVOPS',
-      label: 'DevOps & Tools',
-      items: skills.filter((s) => s.group === 'DEVOPS' || s.group === 'TOOLS'),
+      key: 'TOOLS',
+      label: 'Tools',
+      items: skills.filter((s) => s.group === 'TOOLS' || s.group === 'DEVOPS'),
     },
   ];
 
@@ -100,9 +100,10 @@ export function HomeClient({
 
   return (
     <div className="relative overflow-hidden pb-20">
-      {/* Subtle Aurora Accent Shapes Behind Intro */}
+      {/* Subtle Architectural Grid & Aurora Accents Behind Hero */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 overflow-hidden">
-        <div className="mx-auto max-w-5xl relative h-96">
+        <div className="bg-architectural-grid mx-auto h-[28rem] max-w-6xl" />
+        <div className="mx-auto max-w-5xl relative -mt-96 h-96">
           <div className="absolute -top-20 -left-16 h-72 w-72 rounded-full bg-[#4F46E5]/15 blur-3xl dark:bg-[#818CF8]/15" />
           <div className="absolute top-12 right-0 h-64 w-64 rounded-full bg-[#06B6D4]/15 blur-3xl dark:bg-[#22D3EE]/12" />
         </div>
@@ -171,17 +172,24 @@ export function HomeClient({
               </Link>
             </motion.div>
 
-            {/* Minimal Location & GitHub row */}
+            {/* Minimal Info Bar: Location, Email & GitHub */}
             <motion.div
               initial={prefersReduced ? false : { opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.4, delay: 0.34 }}
-              className="mt-7 flex flex-wrap items-center gap-5 text-xs text-[var(--text-muted)]"
+              className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[var(--text-muted)]"
             >
               <span className="inline-flex items-center gap-1.5">
                 <MapPin className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
                 {profile.location}
               </span>
+              <a
+                href={`mailto:${profile.email}`}
+                className="inline-flex items-center gap-1.5 font-medium transition-colors duration-200 hover:text-[var(--primary)]"
+              >
+                <Mail className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+                {profile.email}
+              </a>
               <a
                 href={profile.githubUrl}
                 target="_blank"
@@ -265,25 +273,16 @@ export function HomeClient({
         </StaggerContainer>
       </section>
 
-      {/* CLEAN SKILLS OVERVIEW */}
+      {/* CLEAN TECH STACK OVERVIEW */}
       <section className="mx-auto max-w-5xl border-t border-[var(--border-subtle)] px-4 py-16 sm:px-6">
         <Reveal>
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-            <div>
-              <h2 className="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
-                {t.sections.skillsTitle}
-              </h2>
-              <p className="mt-2 max-w-xl text-sm text-[var(--text-muted)]">
-                {t.sections.skillsSubtitle}
-              </p>
-            </div>
-            <Link
-              href="/skills"
-              className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-[var(--primary)] transition-opacity hover:opacity-80"
-            >
-              <span>{t.sections.viewAllSkills}</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
+          <div>
+            <h2 className="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+              {t.sections.skillsTitle}
+            </h2>
+            <p className="mt-2 max-w-xl text-sm text-[var(--text-muted)]">
+              {t.sections.skillsSubtitle}
+            </p>
           </div>
         </Reveal>
 
@@ -295,13 +294,12 @@ export function HomeClient({
               </h3>
               <div className="flex flex-wrap gap-2">
                 {group.items.map((skill) => (
-                  <Link
+                  <span
                     key={skill.id}
-                    href={`/projects?tech=${encodeURIComponent(skill.slug)}`}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 font-mono text-xs text-[var(--text-primary)] transition-colors duration-200 hover:border-[var(--primary)] hover:text-[var(--primary)]"
+                    className="inline-flex items-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 font-mono text-xs text-[var(--text-primary)]"
                   >
-                    <span>{skill.name}</span>
-                  </Link>
+                    {skill.name}
+                  </span>
                 ))}
               </div>
             </Reveal>

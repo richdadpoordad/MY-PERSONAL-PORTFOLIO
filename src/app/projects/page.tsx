@@ -8,7 +8,7 @@ import { getGithubSummary } from '@/lib/github';
 export const metadata: Metadata = {
   title: 'Projects',
   description:
-    'Explore fullstack case studies and GitHub repositories by Melese Muche — Agricultural Marketplace, Berry Delivery System, Social Media Dashboard, and Pharmacy Management System.',
+    'Explore software engineering projects and case studies by Melese Muche — Agricultural Marketplace and Berry Delivery System.',
 };
 
 export const revalidate = 60;

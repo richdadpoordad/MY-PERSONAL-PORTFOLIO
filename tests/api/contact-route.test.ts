@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { POST } from '@/app/api/contact/route';
+import { OPTIONS, POST } from '@/app/api/contact/route';
 import { resetRateLimitStore } from '@/lib/rate-limit';
 import { sendPortfolioEmail } from '@/lib/email';
 
@@ -106,5 +106,11 @@ describe('POST /api/contact', () => {
 
     const throttled = await POST(makeReq());
     expect(throttled.status).toBe(429);
+  });
+
+  it('responds to OPTIONS preflight with CORS headers and 204 status', async () => {
+    const res = await OPTIONS();
+    expect(res.status).toBe(204);
+    expect(res.headers.get('access-control-allow-methods')).toContain('POST');
   });
 });

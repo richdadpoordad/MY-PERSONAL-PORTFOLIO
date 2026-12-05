@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Download, Github, Mail, MapPin } from 'lucide-react';
+import { Github, Mail, MapPin } from 'lucide-react';
 import { PrintResumeButton } from '@/components/resume/PrintResumeButton';
+import { ResumeVersionsClient } from '@/components/resume/ResumeVersionsClient';
 import { Reveal } from '@/components/motion/MotionPrimitives';
 import {
   getCertificates,
@@ -14,7 +15,7 @@ import {
 export const metadata: Metadata = {
   title: 'Resume',
   description:
-    'Online Curriculum Vitae and downloadable PDF resume for Melese Muche, Fullstack Software Engineer.',
+    'Public resume versions (Software Engineer & Fullstack Developer), inline preview, printable CV, and direct PDF download for Melese Muche.',
 };
 
 export default async function ResumePage() {
@@ -38,26 +39,26 @@ export default async function ResumePage() {
             Curriculum Vitae
           </p>
           <h1 className="mt-1 text-3xl font-bold tracking-tight text-[var(--text-primary)]">
-            Online Resume
+            Resume Versions
           </h1>
+          <p className="mt-1 text-sm text-[var(--text-muted)]">
+            Preview tailored resume versions or download a PDF immediately — no login required.
+          </p>
         </div>
 
         <div className="flex flex-wrap gap-2.5">
           <PrintResumeButton />
-          <a
-            href="/api/resume"
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[var(--primary)] px-4 text-xs font-semibold text-[var(--on-primary)] transition-opacity hover:opacity-90"
-          >
-            <Download className="h-4 w-4" aria-hidden="true" />
-            <span>Download PDF</span>
-          </a>
         </div>
       </Reveal>
 
-      {/* Printable Resume Sheet */}
+      {/* Resume Version Cards */}
+      <div className="mt-8 print:hidden">
+        <ResumeVersionsClient profile={profile} />
+      </div>
+
+      {/* Online Overview Sheet */}
       <Reveal delay={0.08}>
-        <article className="mt-8 space-y-8 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:p-10 print:border-none print:p-0">
-          {/* Identity */}
+        <article className="mt-10 space-y-8 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:p-10 print:mt-0 print:border-none print:p-0">
           <header className="border-b border-[var(--border-subtle)] pb-6">
             <h2 className="text-2xl font-bold text-[var(--text-primary)] sm:text-3xl">
               {profile.fullName}
@@ -87,15 +88,18 @@ export default async function ResumePage() {
             </p>
           </header>
 
-          {/* Technical Skills */}
           <section>
             <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">
               Technical Skills
             </h3>
             <div className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
-              {(['FRONTEND', 'BACKEND', 'DATABASE', 'DEVOPS', 'TOOLS'] as const).map((group) => {
+              {(['FRONTEND', 'BACKEND', 'DATABASE', 'TOOLS'] as const).map((group) => {
                 const names = skills
-                  .filter((s) => s.group === group)
+                  .filter((s) =>
+                    group === 'TOOLS'
+                      ? s.group === 'TOOLS' || s.group === 'DEVOPS'
+                      : s.group === group
+                  )
                   .map((s) => s.name)
                   .join(' · ');
                 return (
@@ -108,7 +112,6 @@ export default async function ResumePage() {
             </div>
           </section>
 
-          {/* Selected Projects */}
           <section>
             <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">
               Key Projects
@@ -135,7 +138,6 @@ export default async function ResumePage() {
             </div>
           </section>
 
-          {/* Experience */}
           <section>
             <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">
               Experience
@@ -160,7 +162,6 @@ export default async function ResumePage() {
             </div>
           </section>
 
-          {/* Education & Certificates */}
           <section className="grid gap-6 sm:grid-cols-2">
             <div>
               <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">

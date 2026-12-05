@@ -18,7 +18,15 @@ function hashIp(ip: string): string {
 }
 
 export async function OPTIONS() {
-  return new NextResponse(null, { status: 204 });
+  const allowedOrigin = process.env.ALLOWED_ORIGIN?.trim() || '*';
+  return new NextResponse(null, {
+    status: 204,
+    headers: {
+      'Access-Control-Allow-Origin': allowedOrigin,
+      'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+    },
+  });
 }
 
 export async function POST(request: Request) {

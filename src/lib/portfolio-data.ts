@@ -90,6 +90,7 @@ export async function getProjects(): Promise<ProjectDTO[]> {
         architectureNodes: fallbackMatch?.architectureNodes,
         features: row.features,
         databaseDesign: row.databaseDesign,
+        security: fallbackMatch?.security ?? null,
         challenges: row.challenges,
         solutions: row.solutions,
         results: row.results,

@@ -5,7 +5,6 @@ import {
   Database,
   Layers,
   Server,
-  Terminal,
   Wrench,
 } from 'lucide-react';
 import {
@@ -31,32 +30,26 @@ const GROUP_META: Array<{
 }> = [
   {
     key: 'FRONTEND',
-    title: 'Frontend Engineering',
+    title: 'Frontend',
     subtitle: 'Accessible, responsive, strongly typed user interfaces.',
     icon: Layers,
   },
   {
     key: 'BACKEND',
-    title: 'Backend & APIs',
-    subtitle: 'Validation, auth flows, role guards, and payment integrations.',
+    title: 'Backend',
+    subtitle: 'Validation, REST endpoints, and application logic.',
     icon: Server,
   },
   {
     key: 'DATABASE',
-    title: 'Database & ORM',
-    subtitle: 'Relational modeling, migrations, and transactional integrity.',
+    title: 'Database',
+    subtitle: 'Relational modeling, schemas, and query safety.',
     icon: Database,
   },
   {
-    key: 'DEVOPS',
-    title: 'DevOps & Deployment',
-    subtitle: 'CI workflows, containerization, and edge/serverless hosting.',
-    icon: Terminal,
-  },
-  {
     key: 'TOOLS',
-    title: 'Engineering Tools',
-    subtitle: 'Version control, UI architecture, and collaborative workflows.',
+    title: 'Tools',
+    subtitle: 'Version control, deployment platforms, and automated testing.',
     icon: Wrench,
   },
 ];
@@ -82,7 +75,11 @@ export default async function SkillsPage() {
       <StaggerContainer className="mt-12 space-y-8">
         {GROUP_META.map((group) => {
           const Icon = group.icon;
-          const groupSkills = skills.filter((s) => s.group === group.key);
+          const groupSkills = skills.filter((s) =>
+            group.key === 'TOOLS'
+              ? s.group === 'TOOLS' || s.group === 'DEVOPS'
+              : s.group === group.key
+          );
           if (groupSkills.length === 0) return null;
 
           return (

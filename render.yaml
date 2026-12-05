@@ -4,7 +4,7 @@ services:
     runtime: node
     plan: free
     buildCommand: npm ci && npm run build
-    startCommand: npm run start
+    startCommand: npx next start -H 0.0.0.0
     healthCheckPath: /api/health
     envVars:
       - key: NODE_ENV
@@ -17,6 +17,8 @@ services:
         sync: false
       - key: ALLOWED_ORIGIN
         value: "*"
+      - key: NEXT_PUBLIC_FORMSPREE_ENDPOINT
+        value: https://formspree.io/f/mjgarqnj
       - key: FORMSPREE_ENDPOINT
         value: https://formspree.io/f/mjgarqnj
       - key: CONTACT_TO_EMAIL

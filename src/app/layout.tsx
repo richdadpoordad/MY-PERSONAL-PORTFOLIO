@@ -56,6 +56,13 @@ export const metadata: Metadata = {
     index: true,
     follow: true,
   },
+  icons: {
+    icon: [
+      { url: '/icon', type: 'image/png' },
+      { url: '/images/logo.png', type: 'image/png' },
+    ],
+    apple: '/images/logo.png',
+  },
   openGraph: {
     title: 'Melese Muche · Software Engineer & Fullstack Developer',
     description:

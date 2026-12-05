@@ -7,6 +7,7 @@ import { useTheme } from 'next-themes';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Menu, Moon, Sun, X } from 'lucide-react';
 import { useLocale } from '@/components/providers/AppProviders';
+import { BrandLogo } from '@/components/layout/BrandLogo';
 import { cn } from '@/lib/utils';
 
 const emptySubscribe = () => () => {};
@@ -34,6 +35,7 @@ export function SiteHeader() {
     setMobileOpen(false);
   }, [pathname]);
 
+  // Resume and Projects reachable in one click from every page
   const navLinks = [
     { href: '/', label: t.nav.home },
     { href: '/about', label: t.nav.about },
@@ -52,30 +54,36 @@ export function SiteHeader() {
       className={cn(
         'sticky top-0 z-40 w-full transition-all duration-300',
         scrolled
-          ? 'border-b border-[var(--border-subtle)]/50 bg-[#F8FAFC]/70 backdrop-blur-lg dark:bg-[#0B1120]/70'
+          ? 'border-b border-[var(--border-subtle)]/50 bg-[#F8FAFC]/75 backdrop-blur-lg dark:bg-[#0B1120]/75'
           : 'border-b border-transparent bg-transparent'
       )}
     >
-      <div className="flex h-14 w-full items-center justify-between px-4 sm:px-6">
-        {/* Left Corner: Brand Mark */}
+      <div className="flex h-16 w-full items-center justify-between px-4 sm:px-6">
+        {/* Left Corner: "MELESE · Software Engineer" Brand Logo */}
         <Link
           href="/"
-          className="group flex min-h-10 items-center gap-2 rounded-lg"
-          aria-label="Melese Muche — Home"
+          className="group flex min-h-11 items-center gap-2.5 rounded-lg"
+          aria-label="MELESE · Software Engineer — Home"
         >
-          <span className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)]/80 font-mono text-[11px] font-medium text-[var(--primary)] transition-transform duration-300 group-hover:scale-105">
-            MM
-          </span>
-          <span className="text-xs font-medium tracking-tight text-[var(--text-primary)]/90 sm:text-sm">
-            Melese Muche
+          <BrandLogo
+            size="sm"
+            className="transition-transform duration-300 group-hover:scale-105"
+          />
+          <span className="flex flex-col leading-tight sm:flex-row sm:items-baseline sm:gap-1.5">
+            <span className="font-mono text-xs font-bold tracking-wider text-[var(--text-primary)] sm:text-sm">
+              MELESE
+            </span>
+            <span className="hidden text-xs font-medium text-[var(--primary)] sm:inline">
+              · Software Engineer
+            </span>
           </span>
         </Link>
 
-        {/* Right Group: Nav shifted gently inward toward center + Theme Toggle */}
-        <div className="flex items-center gap-3">
+        {/* Right Group: Primary Nav + Theme Toggle */}
+        <div className="flex items-center gap-2.5 sm:gap-3">
           <nav
             aria-label="Primary navigation"
-            className="hidden items-center gap-1 md:mr-8 md:flex lg:mr-16 xl:mr-24"
+            className="hidden items-center gap-0.5 md:mr-6 md:flex lg:mr-14 xl:mr-20"
           >
             {navLinks.map((link) => {
               const active = isActive(link.href);
@@ -107,7 +115,7 @@ export function SiteHeader() {
           <button
             type="button"
             onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
-            className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-subtle)]/70 bg-transparent text-[var(--text-muted)] transition-colors duration-200 hover:border-[var(--primary)]/50 hover:text-[var(--text-primary)]"
+            className="flex h-11 w-11 items-center justify-center rounded-lg border border-[var(--border-subtle)]/70 bg-transparent text-[var(--text-muted)] transition-colors duration-200 hover:border-[var(--primary)]/50 hover:text-[var(--text-primary)]"
             aria-label={
               mounted && resolvedTheme === 'dark'
                 ? 'Switch to light mode'
@@ -124,7 +132,7 @@ export function SiteHeader() {
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-subtle)]/70 bg-transparent text-[var(--text-muted)] md:hidden"
+            className="flex h-11 w-11 items-center justify-center rounded-lg border border-[var(--border-subtle)]/70 bg-transparent text-[var(--text-muted)] md:hidden"
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
           >
@@ -169,15 +177,12 @@ export function SiteHeader() {
                 );
               })}
 
-              <div className="mt-2 flex gap-2 border-t border-[var(--border-subtle)]/60 pt-3 text-xs">
-                <Link href="/skills" className="rounded-lg px-3 py-2 text-[var(--text-muted)] hover:text-[var(--primary)]">
-                  {t.nav.skills}
+              <div className="mt-2 flex flex-wrap gap-2 border-t border-[var(--border-subtle)]/60 pt-3 text-xs">
+                <Link href="/certificates" className="rounded-lg px-3 py-2 text-[var(--text-muted)] hover:text-[var(--primary)]">
+                  {t.nav.certificates}
                 </Link>
                 <Link href="/services" className="rounded-lg px-3 py-2 text-[var(--text-muted)] hover:text-[var(--primary)]">
                   {t.nav.services}
-                </Link>
-                <Link href="/certificates" className="rounded-lg px-3 py-2 text-[var(--text-muted)] hover:text-[var(--primary)]">
-                  {t.nav.certificates}
                 </Link>
               </div>
             </nav>

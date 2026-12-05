@@ -57,7 +57,7 @@ export function ProjectCard({ project }: { project: ProjectDTO }) {
                 : 'border-indigo-400/40 bg-[#0B1120]/80 text-indigo-300'
             )}
           >
-            {formatStatusLabel(project.status)}
+            {project.statusLabel ?? formatStatusLabel(project.status)}
           </span>
         </div>
         <div className="pointer-events-none absolute right-3 bottom-3 translate-y-1.5 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">

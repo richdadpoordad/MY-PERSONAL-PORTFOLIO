@@ -18,6 +18,7 @@ export interface ProjectDTO {
   summary: string;
   category: ProjectCategory;
   status: ProjectStatus;
+  statusLabel?: string;
   featured: boolean;
   displayOrder: number;
   repoUrl: string | null;
@@ -30,6 +31,7 @@ export interface ProjectDTO {
   architectureNodes?: ArchitectureNode[];
   features: string[];
   databaseDesign: string | null;
+  security: string | null;
   challenges: string | null;
   solutions: string | null;
   results: string | null;

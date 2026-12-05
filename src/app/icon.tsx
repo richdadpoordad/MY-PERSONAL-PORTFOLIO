@@ -13,15 +13,32 @@ export default function Icon() {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          borderRadius: '8px',
-          background: 'linear-gradient(135deg, #4F46E5 0%, #06B6D4 100%)',
-          color: '#FFFFFF',
-          fontSize: '14px',
-          fontWeight: 700,
-          fontFamily: 'sans-serif',
+          borderRadius: '7px',
+          backgroundColor: '#050507',
+          border: '1px solid rgba(223, 191, 106, 0.35)',
         }}
       >
-        MM
+        <svg
+          width="22"
+          height="22"
+          viewBox="0 0 32 32"
+          fill="none"
+        >
+          <path
+            d="M8 25V7L16 14L24 7V25"
+            stroke="#DFBF6A"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M8 13L16 21L24 13"
+            stroke="#DFBF6A"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
       </div>
     ),
     { ...size }

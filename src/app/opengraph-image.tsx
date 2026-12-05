@@ -24,22 +24,35 @@ export default function OpenGraphImage() {
         <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
           <div
             style={{
-              width: '52px',
-              height: '52px',
+              width: '56px',
+              height: '56px',
               borderRadius: '14px',
-              background: 'linear-gradient(135deg, #4F46E5 0%, #06B6D4 100%)',
+              backgroundColor: '#050507',
+              border: '1.5px solid rgba(223, 191, 106, 0.45)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: '22px',
-              fontWeight: 700,
-              color: '#FFFFFF',
             }}
           >
-            MM
+            <svg width="36" height="36" viewBox="0 0 32 32" fill="none">
+              <path
+                d="M8 25V7L16 14L24 7V25"
+                stroke="#DFBF6A"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M8 13L16 21L24 13"
+                stroke="#DFBF6A"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
           </div>
           <span style={{ fontSize: '22px', color: '#94A3B8', fontWeight: 500 }}>
-            Software Engineering Portfolio
+            MELESE · Software Engineer
           </span>
         </div>
 

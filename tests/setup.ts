@@ -6,11 +6,16 @@ globalThis.React = React;
 
 vi.mock('next/image', () => ({
   default: (
-    props: React.ImgHTMLAttributes<HTMLImageElement> & { fill?: boolean; priority?: boolean }
+    props: React.ImgHTMLAttributes<HTMLImageElement> & {
+      fill?: boolean;
+      priority?: boolean;
+      unoptimized?: boolean;
+    }
   ) => {
     const imgProps = { ...props };
     delete imgProps.fill;
     delete imgProps.priority;
+    delete imgProps.unoptimized;
     return React.createElement('img', { ...imgProps, alt: imgProps.alt ?? '' });
   },
 }));

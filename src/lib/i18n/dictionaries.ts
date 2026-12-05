@@ -65,18 +65,18 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
     hero: {
       eyebrow: 'Software Engineer · Ethiopia · Remote Ready',
       viewProjects: 'View Projects',
-      downloadCv: 'Download CV',
-      contactMe: 'Contact Me',
+      downloadCv: 'Download Resume',
+      contactMe: 'Contact',
       scrollHint: 'Explore featured engineering work',
     },
     sections: {
-      featuredTitle: 'Selected Case Studies',
+      featuredTitle: 'Featured Projects',
       featuredSubtitle:
-        'Fullstack systems engineered with clean data models, role-based security, and responsive interfaces.',
+        'Selected projects and case studies built with TypeScript, Next.js, and modern fullstack architecture.',
       allProjects: 'Explore all projects',
       skillsTitle: 'Technical Stack by Domain',
       skillsSubtitle:
-        'Every skill maps directly to real architecture and shipped components—no arbitrary percentage bars.',
+        'Organized across Frontend, Backend, Database, and Tools — linked directly to projects.',
       viewAllSkills: 'View skill-to-project matrix',
       servicesTitle: 'Freelance Engineering Services',
       servicesSubtitle:

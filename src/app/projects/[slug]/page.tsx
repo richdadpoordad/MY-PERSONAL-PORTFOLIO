@@ -82,7 +82,7 @@ export default async function ProjectCaseStudyPage({
                 : 'border-[var(--primary)]/40 bg-[var(--primary)]/10 text-[var(--primary)]'
             )}
           >
-            {formatStatusLabel(project.status)}
+            {project.statusLabel ?? formatStatusLabel(project.status)}
           </span>
         </div>
 
@@ -94,8 +94,8 @@ export default async function ProjectCaseStudyPage({
         </p>
 
         {/* Action Links */}
-        <div className="mt-6 flex flex-wrap gap-3">
-          {project.repoUrl && (
+        <div className="mt-6 flex flex-wrap items-center gap-3">
+          {project.repoUrl ? (
             <a
               href={project.repoUrl}
               target="_blank"
@@ -105,8 +105,13 @@ export default async function ProjectCaseStudyPage({
               <Github className="h-4 w-4" aria-hidden="true" />
               View GitHub Repository
             </a>
+          ) : (
+            <span className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-dashed border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 font-mono text-xs text-[var(--text-muted)]">
+              <Github className="h-4 w-4" aria-hidden="true" />
+              [GitHub repository URL placeholder]
+            </span>
           )}
-          {project.demoUrl && (
+          {project.demoUrl ? (
             <a
               href={project.demoUrl}
               target="_blank"
@@ -116,6 +121,11 @@ export default async function ProjectCaseStudyPage({
               <ExternalLink className="h-4 w-4" aria-hidden="true" />
               Open Live Demo
             </a>
+          ) : (
+            <span className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-dashed border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 font-mono text-xs text-[var(--text-muted)]">
+              <ExternalLink className="h-4 w-4" aria-hidden="true" />
+              [Live demo URL placeholder]
+            </span>
           )}
         </div>
 
@@ -149,6 +159,28 @@ export default async function ProjectCaseStudyPage({
         </Reveal>
       )}
 
+      {/* Additional Screenshots Grid */}
+      {project.screenshots.length > 1 && (
+        <Reveal delay={0.09} className="mt-6">
+          <div className="grid gap-4 sm:grid-cols-2">
+            {project.screenshots.slice(1).map((shot, idx) => (
+              <div
+                key={`${shot}-${idx}`}
+                className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]"
+              >
+                <Image
+                  src={shot}
+                  alt={`${project.title} screenshot ${idx + 2}`}
+                  fill
+                  sizes="(max-width: 768px) 100vw, 460px"
+                  className="object-cover"
+                />
+              </div>
+            ))}
+          </div>
+        </Reveal>
+      )}
+
       {/* Problem & Role */}
       <div className="mt-10 grid gap-6 md:grid-cols-2">
         <Reveal delay={0.1}>
@@ -156,7 +188,7 @@ export default async function ProjectCaseStudyPage({
             <div className="flex items-center gap-2 text-[var(--primary)]">
               <ShieldAlert className="h-4 w-4" aria-hidden="true" />
               <h2 className="font-mono text-xs font-semibold uppercase tracking-wider">
-                The Problem
+                Problem
               </h2>
             </div>
             <p className="mt-3 text-sm leading-relaxed text-[var(--text-muted)]">
@@ -196,14 +228,14 @@ export default async function ProjectCaseStudyPage({
         </SpotlightCard>
       </Reveal>
 
-      {/* Key Features & Database Design */}
+      {/* Features & Database Design */}
       <div className="mt-8 grid gap-6 md:grid-cols-2">
         <Reveal delay={0.16}>
           <SpotlightCard className="h-full p-6">
             <div className="flex items-center gap-2 text-[var(--primary)]">
               <Sparkles className="h-4 w-4" aria-hidden="true" />
               <h2 className="font-mono text-xs font-semibold uppercase tracking-wider">
-                Core Features
+                Features
               </h2>
             </div>
             <ul className="mt-4 space-y-2.5 text-sm text-[var(--text-muted)]">
@@ -241,7 +273,7 @@ export default async function ProjectCaseStudyPage({
           <div className="flex items-center gap-2 text-[var(--primary)]">
             <Wrench className="h-4 w-4" aria-hidden="true" />
             <h2 className="font-mono text-xs font-semibold uppercase tracking-wider">
-              Engineering Challenges, Solutions & Outcome
+              Challenges, Solutions & Results
             </h2>
           </div>
 

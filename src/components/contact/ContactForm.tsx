@@ -44,6 +44,13 @@ export function ContactForm({
       website,
     };
 
+    // Silent client-side honeypot protection matching API behavior
+    if (website.trim().length > 0) {
+      setStatus('success');
+      setStatusMessage('Sent success');
+      return;
+    }
+
     const parsed = contactFormSchema.safeParse(payload);
     if (!parsed.success) {
       setFieldErrors(parsed.error.flatten().fieldErrors);
@@ -54,65 +61,96 @@ export function ContactForm({
 
     setStatus('submitting');
 
+    const formspreeUrl =
+      process.env.NEXT_PUBLIC_FORMSPREE_ENDPOINT || 'https://formspree.io/f/mjgarqnj';
+
+    const sendViaFormspree = async (): Promise<boolean> => {
+      const details = [
+        `Inquiry Type: ${parsed.data.type}`,
+        parsed.data.budgetRange ? `Budget Range: ${parsed.data.budgetRange}` : null,
+        parsed.data.timeline ? `Timeline: ${parsed.data.timeline}` : null,
+        '',
+        parsed.data.message,
+      ]
+        .filter((line): line is string => line !== null)
+        .join('\n');
+
+      try {
+        const fsRes = await fetch(formspreeUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+          body: JSON.stringify({
+            inquiryType: parsed.data.type,
+            name: parsed.data.name,
+            email: parsed.data.email,
+            subject: parsed.data.subject,
+            budgetRange: parsed.data.budgetRange || undefined,
+            timeline: parsed.data.timeline || undefined,
+            message: details,
+            _replyto: parsed.data.email,
+            _subject: `[Portfolio ${parsed.data.type === 'FREELANCE_REQUEST' ? 'Project Idea' : 'Contact'}] ${parsed.data.subject}`,
+          }),
+        });
+        return fsRes.ok;
+      } catch {
+        return false;
+      }
+    };
+
     try {
       const apiBase = (process.env.NEXT_PUBLIC_API_URL || '').replace(/\/$/, '');
-      const res = await fetch(`${apiBase}/api/contact`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(parsed.data),
-      });
+      let delivered = false;
+      let persistedToDb = false;
 
-      const data = (await res.json().catch(() => ({}))) as {
-        ok?: boolean;
-        error?: string;
-        fieldErrors?: Record<string, string[]>;
-        emailDelivered?: boolean;
-        persistedToDb?: boolean;
-      };
+      try {
+        const res = await fetch(`${apiBase}/api/contact`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(parsed.data),
+        });
 
-      if (!res.ok) {
-        if (data.fieldErrors) setFieldErrors(data.fieldErrors);
+        const data = (await res.json().catch(() => ({}))) as {
+          ok?: boolean;
+          error?: string;
+          fieldErrors?: Record<string, string[]>;
+          emailDelivered?: boolean;
+          persistedToDb?: boolean;
+        };
+
+        if (res.status === 400 || res.status === 422 || res.status === 429) {
+          if (data.fieldErrors) setFieldErrors(data.fieldErrors);
+          setStatus('error');
+          setStatusMessage(
+            data.error || 'Could not send message. Please check the form fields and try again.'
+          );
+          return;
+        }
+
+        if (res.ok) {
+          delivered = Boolean(data.emailDelivered);
+          persistedToDb = Boolean(data.persistedToDb);
+        }
+      } catch {
+        // Fall through directly to browser Formspree endpoint
+      }
+
+      if (!delivered) {
+        delivered = await sendViaFormspree();
+      }
+
+      if (!delivered && !persistedToDb) {
         setStatus('error');
         setStatusMessage(
-          data.error || 'Could not send message. Please email melesemuche70@gmail.com directly.'
+          'Could not reach Formspree right now. Please try again or email melesemuche70@gmail.com directly.'
         );
         return;
       }
 
-      let delivered = Boolean(data.emailDelivered);
-
-      // Client-side Formspree fallback if server-side delivery was skipped/blocked
-      if (!delivered) {
-        const formspreeUrl =
-          process.env.NEXT_PUBLIC_FORMSPREE_ENDPOINT || 'https://formspree.io/f/mjgarqnj';
-        try {
-          const fsRes = await fetch(formspreeUrl, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              Accept: 'application/json',
-            },
-            body: JSON.stringify({
-              name: parsed.data.name,
-              email: parsed.data.email,
-              subject: parsed.data.subject,
-              message: parsed.data.message,
-              _replyto: parsed.data.email,
-              _subject: `Portfolio Contact: ${parsed.data.subject}`,
-            }),
-          });
-          if (fsRes.ok) delivered = true;
-        } catch {
-          // Ignore and rely on DB or direct mailto guidance
-        }
-      }
-
       setStatus('success');
-      setStatusMessage(
-        delivered || data.persistedToDb
-          ? 'Your message has been delivered to melesemuche70@gmail.com. I typically reply within 24 hours.'
-          : 'Message validated! Please also email melesemuche70@gmail.com directly if urgent.'
-      );
+      setStatusMessage('Sent success');
       setName('');
       setEmail('');
       setSubject(defaultSubject);
@@ -238,7 +276,7 @@ export function ContactForm({
           <div>
             <label
               htmlFor="contact-budget"
-              className="mb-1.5 block text-xs font-semibold text-zinc-800 dark:text-zinc-200"
+              className="mb-1.5 block text-xs font-semibold text-[var(--text-primary)]"
             >
               Estimated Budget (Optional)
             </label>
@@ -260,7 +298,7 @@ export function ContactForm({
           <div>
             <label
               htmlFor="contact-timeline"
-              className="mb-1.5 block text-xs font-semibold text-zinc-800 dark:text-zinc-200"
+              className="mb-1.5 block text-xs font-semibold text-[var(--text-primary)]"
             >
               Target Timeline (Optional)
             </label>
@@ -313,8 +351,7 @@ export function ContactForm({
           <div className="flex items-start gap-2.5 rounded-xl border border-[var(--accent)]/40 bg-[var(--accent)]/10 p-3.5 text-xs text-[var(--text-primary)]">
             <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]" aria-hidden="true" />
             <div>
-              <p className="font-semibold">{t.contact.successTitle}</p>
-              <p className="mt-0.5 leading-relaxed text-[var(--text-muted)]">{statusMessage}</p>
+              <p className="font-semibold">{statusMessage || 'Sent success'}</p>
             </div>
           </div>
         )}
@@ -322,7 +359,15 @@ export function ContactForm({
         {status === 'error' && statusMessage && (
           <div className="flex items-start gap-2.5 rounded-xl border border-red-500/40 bg-red-500/10 p-3.5 text-xs text-red-700 dark:text-red-300">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-            <p className="leading-relaxed">{statusMessage}</p>
+            <p className="leading-relaxed">
+              {statusMessage}{' '}
+              <a
+                href={`mailto:melesemuche70@gmail.com?subject=${encodeURIComponent(subject || 'Portfolio Inquiry')}`}
+                className="font-semibold underline"
+              >
+                melesemuche70@gmail.com
+              </a>
+            </p>
           </div>
         )}
       </div>
