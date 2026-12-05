@@ -28,6 +28,11 @@ export function ContactForm({
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [statusMessage, setStatusMessage] = useState('');
 
+  const formspreeUrl =
+    (process.env.NEXT_PUBLIC_FORMSPREE_ENDPOINT || '').trim() ||
+    'https://formspree.io/f/mjgarqnj';
+  const apiBase = (process.env.NEXT_PUBLIC_API_URL || '').trim().replace(/\/$/, '');
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setFieldErrors({});
@@ -61,63 +66,143 @@ export function ContactForm({
 
     setStatus('submitting');
 
-    const formspreeUrl =
-      process.env.NEXT_PUBLIC_FORMSPREE_ENDPOINT || 'https://formspree.io/f/mjgarqnj';
+    const details = [
+      `Inquiry Type: ${parsed.data.type}`,
+      parsed.data.budgetRange ? `Budget Range: ${parsed.data.budgetRange}` : null,
+      parsed.data.timeline ? `Timeline: ${parsed.data.timeline}` : null,
+      '',
+      parsed.data.message,
+    ]
+      .filter((line): line is string => line !== null)
+      .join('\n');
 
-    const sendViaFormspree = async (): Promise<boolean> => {
-      const details = [
-        `Inquiry Type: ${parsed.data.type}`,
-        parsed.data.budgetRange ? `Budget Range: ${parsed.data.budgetRange}` : null,
-        parsed.data.timeline ? `Timeline: ${parsed.data.timeline}` : null,
-        '',
-        parsed.data.message,
-      ]
-        .filter((line): line is string => line !== null)
-        .join('\n');
-
+    const fetchWithTimeout = async (
+      url: string,
+      init: RequestInit,
+      timeoutMs: number
+    ): Promise<Response> => {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
       try {
-        const fsRes = await fetch(formspreeUrl, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json',
-          },
-          body: JSON.stringify({
-            inquiryType: parsed.data.type,
-            name: parsed.data.name,
-            email: parsed.data.email,
-            subject: parsed.data.subject,
-            budgetRange: parsed.data.budgetRange || undefined,
-            timeline: parsed.data.timeline || undefined,
-            message: details,
-            _replyto: parsed.data.email,
-            _subject: `[Portfolio ${parsed.data.type === 'FREELANCE_REQUEST' ? 'Project Idea' : 'Contact'}] ${parsed.data.subject}`,
-          }),
-        });
-        return fsRes.ok;
-      } catch {
-        return false;
+        return await fetch(url, { ...init, signal: controller.signal });
+      } finally {
+        clearTimeout(timer);
       }
     };
 
-    try {
-      const apiBase = (process.env.NEXT_PUBLIC_API_URL || '').replace(/\/$/, '');
-      let delivered = false;
-      let persistedToDb = false;
+    const sendDirectToFormspree = async (): Promise<{
+      delivered: boolean;
+      error?: string;
+    }> => {
+      const formData = new FormData();
+      formData.append('inquiryType', parsed.data.type);
+      formData.append('name', parsed.data.name);
+      formData.append('email', parsed.data.email);
+      formData.append('subject', parsed.data.subject);
+      if (parsed.data.budgetRange) {
+        formData.append('budgetRange', parsed.data.budgetRange);
+      }
+      if (parsed.data.timeline) {
+        formData.append('timeline', parsed.data.timeline);
+      }
+      formData.append('message', details);
+      formData.append(
+        '_subject',
+        `[Portfolio ${parsed.data.type === 'FREELANCE_REQUEST' ? 'Project Idea' : 'Contact'}] ${parsed.data.subject}`
+      );
+      formData.append('_gotcha', '');
 
       try {
-        const res = await fetch(`${apiBase}/api/contact`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(parsed.data),
-        });
+        const fsRes = await fetchWithTimeout(
+          formspreeUrl,
+          {
+            method: 'POST',
+            headers: {
+              Accept: 'application/json',
+            },
+            body: formData,
+          },
+          12_000
+        );
+
+        const fsJson = (await fsRes.json().catch(() => null)) as {
+          ok?: boolean;
+          error?: string;
+          errors?: Array<{ message?: string }>;
+        } | null;
+
+        if (fsRes.ok && fsJson?.ok !== false) {
+          return { delivered: true };
+        }
+
+        const fsError =
+          fsJson?.errors?.map((err) => err.message).filter(Boolean).join(' ') ||
+          fsJson?.error ||
+          `Formspree returned HTTP ${fsRes.status}`;
+        return { delivered: false, error: fsError };
+      } catch (err) {
+        return {
+          delivered: false,
+          error: err instanceof Error ? err.message : undefined,
+        };
+      }
+    };
+
+    const resetFormFields = () => {
+      setName('');
+      setEmail('');
+      setSubject(defaultSubject);
+      setBudgetRange('');
+      setTimeline('');
+      setMessage('');
+    };
+
+    try {
+      // 1. Submit directly to Formspree from the browser first (zero CORS preflight via FormData)
+      const directResult = await sendDirectToFormspree();
+
+      if (directResult.delivered) {
+        setStatus('success');
+        setStatusMessage('Sent success');
+        resetFormFields();
+
+        // Best-effort record keeping without duplicating the Formspree submission
+        try {
+          await fetchWithTimeout(
+            `${apiBase}/api/contact`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ ...parsed.data, skipFormspree: true }),
+            },
+            4_000
+          );
+        } catch {
+          // Formspree already delivered directly from the browser
+        }
+        return;
+      }
+
+      // 2. Fallback to /api/contact server relay (handles ad-blockers or privacy extensions)
+      let delivered = false;
+      let serverError = directResult.error;
+
+      try {
+        const res = await fetchWithTimeout(
+          `${apiBase}/api/contact`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ...parsed.data, skipFormspree: false }),
+          },
+          12_000
+        );
 
         const data = (await res.json().catch(() => ({}))) as {
           ok?: boolean;
           error?: string;
           fieldErrors?: Record<string, string[]>;
           emailDelivered?: boolean;
-          persistedToDb?: boolean;
         };
 
         if (res.status === 400 || res.status === 422 || res.status === 429) {
@@ -129,37 +214,32 @@ export function ContactForm({
           return;
         }
 
-        if (res.ok) {
-          delivered = Boolean(data.emailDelivered);
-          persistedToDb = Boolean(data.persistedToDb);
+        delivered = Boolean(res.ok && data.emailDelivered);
+        if (!delivered && data.error) {
+          serverError = data.error;
         }
-      } catch {
-        // Fall through directly to browser Formspree endpoint
+      } catch (err) {
+        if (!serverError && err instanceof Error) {
+          serverError = err.message;
+        }
       }
 
       if (!delivered) {
-        delivered = await sendViaFormspree();
-      }
-
-      if (!delivered && !persistedToDb) {
         setStatus('error');
         setStatusMessage(
-          'Could not reach Formspree right now. Please try again or email melesemuche70@gmail.com directly.'
+          serverError
+            ? `Unable to deliver message (${serverError}). Please try again or email`
+            : 'Could not reach Formspree right now. Please try again or email'
         );
         return;
       }
 
       setStatus('success');
       setStatusMessage('Sent success');
-      setName('');
-      setEmail('');
-      setSubject(defaultSubject);
-      setBudgetRange('');
-      setTimeline('');
-      setMessage('');
+      resetFormFields();
     } catch {
       setStatus('error');
-      setStatusMessage('Network error while sending message. Please try again.');
+      setStatusMessage('Network error while sending message. Please try again or email');
     }
   };
 
@@ -172,7 +252,7 @@ export function ContactForm({
     );
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-5">
+    <form action={formspreeUrl} method="POST" onSubmit={handleSubmit} noValidate className="space-y-5">
       {/* Honeypot field hidden from assistive tech & users */}
       <div className="hidden" aria-hidden="true">
         <label htmlFor="website">Website</label>

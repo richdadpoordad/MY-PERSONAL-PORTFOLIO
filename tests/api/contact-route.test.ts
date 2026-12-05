@@ -113,4 +113,66 @@ describe('POST /api/contact', () => {
     expect(res.status).toBe(204);
     expect(res.headers.get('access-control-allow-methods')).toContain('POST');
   });
+
+  it('forwards requestOrigin and skipFormspree flag cleanly', async () => {
+    const req = new Request('http://localhost:3000/api/contact', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        origin: 'https://melese-portfolio.vercel.app',
+        'x-forwarded-for': '203.0.113.55',
+      },
+      body: JSON.stringify({
+        type: 'GENERAL',
+        name: 'Recruiter Name',
+        email: 'recruiter@example.com',
+        subject: 'Engineering Role',
+        message: 'Testing skipFormspree behavior when client already submitted.',
+        skipFormspree: true,
+      }),
+    });
+
+    const res = await POST(req);
+    expect(res.status).toBe(201);
+    expect(sendPortfolioEmail).toHaveBeenCalledWith(
+      expect.objectContaining({
+        requestOrigin: 'https://melese-portfolio.vercel.app',
+        skipFormspree: true,
+      })
+    );
+  });
+
+  it('returns 502 with error reason when email delivery fails', async () => {
+    vi.mocked(sendPortfolioEmail).mockResolvedValueOnce({
+      delivered: false,
+      provider: 'formspree',
+      error: 'Formspree blocked request',
+    });
+
+    const req = new Request('http://localhost:3000/api/contact', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-forwarded-for': '203.0.113.56',
+      },
+      body: JSON.stringify({
+        type: 'GENERAL',
+        name: 'Recruiter Name',
+        email: 'recruiter@example.com',
+        subject: 'Engineering Role',
+        message: 'Testing error handling when Formspree rejects server submission.',
+      }),
+    });
+
+    const res = await POST(req);
+    const json = (await res.json()) as {
+      ok?: boolean;
+      emailDelivered?: boolean;
+      error?: string;
+    };
+    expect(res.status).toBe(502);
+    expect(json.ok).toBe(false);
+    expect(json.emailDelivered).toBe(false);
+    expect(json.error).toContain('Formspree blocked request');
+  });
 });

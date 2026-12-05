@@ -70,6 +70,13 @@ export async function POST(request: Request) {
     }
 
     const data = parsed.data;
+    const skipFormspree =
+      (body as { skipFormspree?: unknown }).skipFormspree === true;
+    const requestOrigin =
+      request.headers.get('origin') ||
+      request.headers.get('referer') ||
+      process.env.NEXT_PUBLIC_SITE_URL?.trim() ||
+      undefined;
     let savedId: string | null = null;
 
     if (isDatabaseConfigured) {
@@ -101,13 +108,32 @@ export async function POST(request: Request) {
       message: data.message,
       budgetRange: data.budgetRange,
       timeline: data.timeline,
+      requestOrigin,
+      skipFormspree,
     });
+
+    if (!emailResult.delivered) {
+      return NextResponse.json(
+        {
+          ok: false,
+          id: savedId ?? null,
+          emailDelivered: false,
+          emailProvider: emailResult.provider,
+          persistedToDb: Boolean(savedId),
+          error:
+            emailResult.error ||
+            'Could not deliver your message via Formspree. Please try again or email directly.',
+        },
+        { status: 502 }
+      );
+    }
 
     return NextResponse.json(
       {
         ok: true,
         id: savedId ?? 'received',
-        emailDelivered: emailResult.delivered,
+        emailDelivered: true,
+        emailProvider: emailResult.provider,
         persistedToDb: Boolean(savedId),
       },
       { status: 201 }
