@@ -106,7 +106,7 @@ export default async function ProjectCaseStudyPage({
               View GitHub Repository
             </a>
           )}
-          {project.demoUrl ? (
+          {project.demoUrl && (
             <a
               href={project.demoUrl}
               target="_blank"
@@ -116,10 +116,6 @@ export default async function ProjectCaseStudyPage({
               <ExternalLink className="h-4 w-4" aria-hidden="true" />
               Open Live Demo
             </a>
-          ) : (
-            <span className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-dashed border-[var(--border-subtle)] px-4 text-xs text-[var(--text-muted)]">
-              Live Demo: [Placeholder — deployment pending]
-            </span>
           )}
         </div>
 

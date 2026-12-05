@@ -32,29 +32,43 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'),
+  alternates: {
+    canonical: '/',
+  },
   title: {
-    default: 'Melese Muche · Fullstack Developer & Software Engineer',
+    default: 'Melese Muche · Software Engineer & Fullstack Developer',
     template: '%s · Melese Muche',
   },
   description:
-    'Portfolio of Melese Muche — Software Engineer in Ethiopia building fullstack Next.js, TypeScript, Node.js, and PostgreSQL applications. Open to software engineering roles and remote freelance projects.',
+    'Portfolio of Melese Muche — B.S. Software Engineering graduate building reliable fullstack web systems with Next.js, TypeScript, Node.js, PostgreSQL, and Prisma. Open to Software Engineering internships and full-time roles.',
   keywords: [
     'Melese Muche',
-    'Fullstack Developer',
     'Software Engineer',
+    'Software Engineering Intern',
+    'Fullstack Developer',
     'Next.js',
     'TypeScript',
     'PostgreSQL',
     'Prisma',
     'Ethiopia',
-    'Remote Developer',
   ],
+  robots: {
+    index: true,
+    follow: true,
+  },
   openGraph: {
-    title: 'Melese Muche · Fullstack Developer & Software Engineer',
+    title: 'Melese Muche · Software Engineer & Fullstack Developer',
     description:
-      'Resilient fullstack web systems, role-based architectures, and modern responsive UIs.',
+      'Fullstack systems, clean relational architectures, and accessible web interfaces built with Next.js, TypeScript, PostgreSQL, and Prisma.',
     type: 'website',
     locale: 'en_US',
+    siteName: 'Melese Muche Portfolio',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Melese Muche · Software Engineer & Fullstack Developer',
+    description:
+      'Fullstack systems, clean relational architectures, and accessible web interfaces.',
   },
 };
 
@@ -70,6 +84,31 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const personJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    name: 'Melese Muche',
+    jobTitle: 'Software Engineer',
+    description:
+      'Fullstack Developer specializing in Next.js, TypeScript, Node.js, PostgreSQL, and Prisma.',
+    alumniOf: {
+      '@type': 'CollegeOrUniversity',
+      name: 'Wachemo University',
+    },
+    address: {
+      '@type': 'PostalAddress',
+      addressLocality: 'Addis Ababa',
+      addressCountry: 'ET',
+    },
+    email: 'mailto:melesemuche70@gmail.com',
+    url: process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000',
+    sameAs: [
+      'https://github.com/richdadpoordad',
+      'https://www.youtube.com/@Moneyspeaks12',
+      'https://www.instagram.com/melesemuche571',
+    ],
+  };
+
   return (
     <html
       lang="en"
@@ -77,6 +116,10 @@ export default function RootLayout({
       className={`${plusJakarta.variable} ${jetbrainsMono.variable} ${spaceGrotesk.variable} ${inter.variable}`}
     >
       <body className="min-h-screen antialiased selection:bg-[#4F46E5]/20">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
+        />
         <AppProviders>
           <a
             href="#main-content"

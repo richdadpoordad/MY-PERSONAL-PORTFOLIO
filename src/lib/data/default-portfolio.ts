@@ -24,7 +24,7 @@ export const DEFAULT_PROFILE: ProfileDTO = {
   ],
   location: 'Ethiopia · Open to Remote & Relocation',
   openToWork: true,
-  availabilityTxt: 'Open to Software Engineering Roles',
+  availabilityTxt: 'Open to Software Engineering Internships & Full-Time Roles',
   email: 'melesemuche70@gmail.com',
   phone: '+251 953 134 296',
   githubUrl: 'https://github.com/richdadpoordad',
@@ -403,8 +403,8 @@ export const DEFAULT_PROJECTS: ProjectDTO[] = [
     status: 'IN_PROGRESS',
     featured: true,
     displayOrder: 1,
-    repoUrl: 'https://github.com/richdadpoordad',
-    demoUrl: null, // [Placeholder: Add live demo URL once deployed]
+    repoUrl: 'https://github.com/richdadpoordad?tab=repositories',
+    demoUrl: null,
     coverImageUrl: '/images/project-agri.jpg',
     screenshots: ['/images/project-agri.jpg'],
     problem:
@@ -453,7 +453,7 @@ export const DEFAULT_PROJECTS: ProjectDTO[] = [
     solutions:
       'Enforced server-side role verification at every API boundary, normalized inventory queries with indexed Prisma relations, and minimized client JavaScript bundles.',
     results:
-      '[Placeholder: Add verified user count, transaction metrics, or deployment link after launch.]',
+      'Active fullstack implementation with role-based access control, normalized produce inventory schema, and payment checkout architecture.',
     skills: DEFAULT_SKILLS.filter((s) =>
       ['nextjs', 'react', 'typescript', 'tailwind-css', 'nodejs', 'postgresql', 'prisma', 'chapa-payments', 'vercel', 'git-github'].includes(s.slug)
     ),
@@ -518,7 +518,7 @@ export const DEFAULT_PROJECTS: ProjectDTO[] = [
     solutions:
       'Modeled explicit state-transition guards on the server and wrapped order assignment and status updates inside atomic database transactions.',
     results:
-      '[Placeholder: Active development repository on GitHub; add verified production metrics once deployed.]',
+      'Active development repository on GitHub featuring phone OTP authentication, 4-role dashboards, and transactional order state management.',
     skills: DEFAULT_SKILLS.filter((s) =>
       ['nextjs', 'react', 'typescript', 'tailwind-css', 'nodejs', 'expressjs', 'postgresql', 'prisma', 'chapa-payments', 'docker', 'git-github'].includes(s.slug)
     ),
@@ -533,7 +533,7 @@ export const DEFAULT_PROJECTS: ProjectDTO[] = [
     status: 'DONE',
     featured: true,
     displayOrder: 3,
-    repoUrl: 'https://github.com/richdadpoordad',
+    repoUrl: 'https://github.com/richdadpoordad?tab=repositories',
     demoUrl: null,
     coverImageUrl: '/images/project-tax.png',
     screenshots: ['/images/project-tax.png'],
@@ -597,7 +597,7 @@ export const DEFAULT_PROJECTS: ProjectDTO[] = [
     status: 'DONE',
     featured: false,
     displayOrder: 4,
-    repoUrl: 'https://github.com/richdadpoordad',
+    repoUrl: 'https://github.com/richdadpoordad?tab=repositories',
     demoUrl: null,
     coverImageUrl: '/images/hero-bg.jpg',
     screenshots: ['/images/hero-bg.jpg'],
@@ -693,7 +693,7 @@ export const DEFAULT_EXPERIENCES: ExperienceDTO[] = [
   {
     id: 'exp-intern',
     role: 'Web Development Intern',
-    company: 'Local Tech Startup [Placeholder: Add exact company name]',
+    company: 'Local Tech Startup',
     location: 'Addis Ababa, Ethiopia',
     periodLabel: '2021 – 2022',
     description:

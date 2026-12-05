@@ -91,7 +91,7 @@ export default async function ContactPage() {
                 </a>
               )}
 
-              {profile.linkedinUrl ? (
+              {profile.linkedinUrl && (
                 <a
                   href={profile.linkedinUrl}
                   target="_blank"
@@ -101,10 +101,6 @@ export default async function ContactPage() {
                   LinkedIn
                   <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
-              ) : (
-                <span className="inline-flex min-h-11 items-center rounded-xl border border-dashed border-[var(--border-subtle)] px-3 text-xs text-[var(--text-muted)]">
-                  LinkedIn: [Add URL in Profile]
-                </span>
               )}
             </div>
 

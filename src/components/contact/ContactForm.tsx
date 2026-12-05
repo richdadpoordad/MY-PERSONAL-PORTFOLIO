@@ -79,11 +79,39 @@ export function ContactForm({
         return;
       }
 
+      let delivered = Boolean(data.emailDelivered);
+
+      // Client-side Formspree fallback if server-side delivery was skipped/blocked
+      if (!delivered) {
+        const formspreeUrl =
+          process.env.NEXT_PUBLIC_FORMSPREE_ENDPOINT || 'https://formspree.io/f/mjgarqnj';
+        try {
+          const fsRes = await fetch(formspreeUrl, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Accept: 'application/json',
+            },
+            body: JSON.stringify({
+              name: parsed.data.name,
+              email: parsed.data.email,
+              subject: parsed.data.subject,
+              message: parsed.data.message,
+              _replyto: parsed.data.email,
+              _subject: `Portfolio Contact: ${parsed.data.subject}`,
+            }),
+          });
+          if (fsRes.ok) delivered = true;
+        } catch {
+          // Ignore and rely on DB or direct mailto guidance
+        }
+      }
+
       setStatus('success');
       setStatusMessage(
-        data.emailDelivered || data.persistedToDb
-          ? 'Your message has been delivered. I typically reply within 24 hours.'
-          : 'Message validated! Note: Email/DB keys are not configured in this local preview, so please also reach out via email if urgent.'
+        delivered || data.persistedToDb
+          ? 'Your message has been delivered to melesemuche70@gmail.com. I typically reply within 24 hours.'
+          : 'Message validated! Please also email melesemuche70@gmail.com directly if urgent.'
       );
       setName('');
       setEmail('');
