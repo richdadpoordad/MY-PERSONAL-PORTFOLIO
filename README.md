@@ -1,58 +1,58 @@
 # Melese Muche — Fullstack Developer Portfolio
 
-Clean, modern, responsive portfolio built with **Next.js (App Router)**, **TypeScript**, **Tailwind CSS**, **Framer Motion**, and **Online Neon PostgreSQL + Prisma**.
-
-> **Live Demo:** `[Placeholder: Add Vercel URL once deployed]`
+Clean, fast, responsive portfolio built with **Next.js (App Router)**, **TypeScript**, **Tailwind CSS**, **Framer Motion**, and **Online Neon PostgreSQL + Prisma**.
 
 ---
 
-## Core Pages & Backend Functions
+## Core Pages & Backend APIs
 
-- **Home (`/`)**: Clean hero with availability status, portrait, featured case studies, skill overview, and closing CTA.
-- **About (`/about`)**: Engineering story, Wachemo University B.S. Software Engineering education, experience timeline, and career goals.
-- **Skills (`/skills`)**: Domain-grouped technologies (*Frontend*, *Backend*, *Database*, *DevOps*, *Tools*) linked directly to the projects that use them.
-- **Projects (`/projects`) & Case Studies (`/projects/[slug]`)**: Search & tech/category filters, interactive architecture diagram, database design, challenges/solutions, plus live **GitHub Repository & Language integration** cached in Neon PostgreSQL.
-- **Resume (`/resume` & `/api/resume`)**: Online printable resume + PDF download endpoint with download tracking in Neon PostgreSQL.
-- **Services (`/services`) & Certificates (`/certificates`)**: Freelance offerings with scoped *Request a Project* form and verified certifications.
-- **Contact (`/contact` & `/api/contact`)**: Zod-validated form, honeypot spam guard, IP rate limiting, Resend email delivery, and Neon PostgreSQL persistence.
-- **Global**: Dark & light mode, responsive mobile drawer, EN / አማ / OM language switcher, `sitemap.xml`, `robots.txt`, custom 404/error/loading states.
+- **Home (`/`)**: Animated `Melese Muche` hero (`Space Grotesk` + `Inter`), rotating 3D role titles (`Software Engineer` / `Fullstack Developer`), circular 3D interactive portrait, professional highlights, and core stack links.
+- **About (`/about`)**: Story, Wachemo University B.S. Software Engineering education, experience timeline, and career goals.
+- **Skills (`/skills`)**: Domain-grouped skills linked directly to matching projects.
+- **Projects (`/projects`) & Case Studies (`/projects/[slug]`)**: Search & tech/category filters, interactive architecture diagram, database design, challenges/solutions for:
+  1. Agricultural Marketplace
+  2. Berry Delivery System (`https://github.com/richdadpoordad/delivery-system`)
+  3. Social Media Dashboard
+  4. Pharmacy Management System
+- **Resume (`/resume` & `/api/resume`)**: Online printable CV + PDF download endpoint.
+- **Services (`/services`) & Certificates (`/certificates`)**: Freelance offerings with project request form and credentials.
+- **Contact (`/contact` & `/api/contact`)**: Zod-validated form, honeypot spam guard, IP rate limiting, Formspree/Resend delivery, and Neon PostgreSQL persistence.
 
 ---
 
 ## Connecting Online Neon PostgreSQL
 
-1. Create a free database project at [neon.tech](https://neon.tech).
-2. Copy `.env.example` to `.env`:
-   ```bash
-   cp .env.example .env
-   ```
-3. In your Neon dashboard -> **Connection Details**:
-   - Paste the **Pooled connection** string (includes `-pooler` and `?sslmode=require`) into `DATABASE_URL`.
-   - Paste the **Direct connection** string (without `-pooler`) into `DIRECT_URL`.
-4. Install packages, push the schema to Neon, and seed initial data:
+1. Create a free PostgreSQL database at [neon.tech](https://neon.tech).
+2. Copy `.env.example` to `.env` and fill in your Neon **Pooled** (`DATABASE_URL`) and **Direct** (`DIRECT_URL`) strings.
+3. Push the schema and seed data:
    ```bash
    npm install
-   npx prisma generate
    npx prisma db push
    npm run db:seed
    ```
-5. Verify DB connection anytime at `GET /api/health` (`{"status":"ok","database":"connected"}`).
+4. Verify at `GET /api/health` (`{"status":"ok","database":"connected"}`).
+
+---
+
+## Deployment (Vercel + Render)
+
+### Option A — Deploy Fullstack on Vercel (Fastest)
+1. Import `richdadpoordad/MY-PERSONAL-PORTFOLIO` in [vercel.com/new](https://vercel.com/new) (`Root Directory: .`).
+2. Add `DATABASE_URL`, `DIRECT_URL`, `NEXT_PUBLIC_SITE_URL`, `FORMSPREE_ENDPOINT`, and `GITHUB_USERNAME` in Vercel Environment Variables.
+3. Click **Deploy**. (`vercel.json` and `postinstall: prisma generate` handle the build automatically.)
+
+### Option B — Deploy Backend on Render + Frontend on Vercel
+1. **Backend on Render:** Import this repo in [dashboard.render.com](https://dashboard.render.com) as a Blueprint (`render.yaml` is pre-configured with `/api/health` health check). Add your Neon `DATABASE_URL` and `DIRECT_URL`, and set `ALLOWED_ORIGIN` to your Vercel URL (`https://your-site.vercel.app`).
+2. **Frontend on Vercel:** Deploy the repo on Vercel (`Root Directory: .`) and set `NEXT_PUBLIC_API_URL` to your Render backend URL (`https://your-backend.onrender.com`).
 
 ---
 
 ## Run & Verify Locally
 
 ```bash
-npm run dev        # Start Next.js dev server at http://localhost:3000
-npm run typecheck  # TypeScript check
+npm run dev        # Development server (http://localhost:3000)
 npm run lint       # ESLint check
-npm test           # Vitest unit, component & API route tests
-npm run build      # Prisma generate + production Next.js build
+npm run typecheck  # TypeScript check
+npm test           # Vitest unit, component & API tests
+npm run build      # Prisma generate + optimized Next.js production build
 ```
-
-## Deploy to Vercel
-
-1. Push this repository to GitHub.
-2. Import the repository in Vercel (Root Directory: `.`).
-3. Add `DATABASE_URL`, `DIRECT_URL`, `NEXT_PUBLIC_SITE_URL`, and optional `RESEND_API_KEY` / `GITHUB_TOKEN` in Vercel Environment Variables.
-4. Upload your PDF resume to `public/cv/Melese-Muche-CV.pdf` and update any `[Placeholder]` links in `src/lib/data/default-portfolio.ts` (or Neon `Profile`/`Project` tables).

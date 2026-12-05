@@ -55,7 +55,8 @@ export function ContactForm({
     setStatus('submitting');
 
     try {
-      const res = await fetch('/api/contact', {
+      const apiBase = (process.env.NEXT_PUBLIC_API_URL || '').replace(/\/$/, '');
+      const res = await fetch(`${apiBase}/api/contact`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(parsed.data),

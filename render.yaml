@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: melese-muche-portfolio-backend
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm run start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_URL
+        sync: false
+      - key: NEXT_PUBLIC_SITE_URL
+        sync: false
+      - key: ALLOWED_ORIGIN
+        value: "*"
+      - key: FORMSPREE_ENDPOINT
+        value: https://formspree.io/f/mjgarqnj
+      - key: CONTACT_TO_EMAIL
+        value: melesemuche70@gmail.com
+      - key: GITHUB_USERNAME
+        value: richdadpoordad
